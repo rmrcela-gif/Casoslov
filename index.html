@@ -184,12 +184,12 @@ function lentDay(d,R){const Y=LC.year(R.ly,O()),w=dow(d);
   const [a,b]=part('ВЕЛИК ПОСТ');if(a<0)return -1;const wk=Math.floor(diff(d,Y.lent1)/7);
   const s=find(a,b,2,t=>t===ORDN[wk]+' НЕДЕЛЯ НА ВЕЛИКИЯ ПОСТ');if(s<0)return -1;return w===0?s:find(a,b,2,t=>t===WD[w],s)}
 const ORDN=['ПЪРВА','ВТОРА','ТРЕТА','ЧЕТВЪРТА','ПЕТА','ШЕСТА','СЕДМА','ОСМА','ДЕВЕТА','ДЕСЕТА','ЕДИНАДЕСЕТА','ДВАНАДЕСЕТА','ТРИНАДЕСЕТА','ЧЕТИРИНАДЕСЕТА','ПЕТНАДЕСЕТА','ШЕСТНАДЕСЕТА','СЕДЕМНАДЕСЕТА','ОСЕМНАДЕСЕТА','ДЕВЕТНАДЕСЕТА','ДВАДЕСЕТА','ДВАДЕСЕТ И ПЪРВА','ДВАДЕСЕТ И ВТОРА','ДВАДЕСЕТ И ТРЕТА','ДВАДЕСЕТ И ЧЕТВЪРТА','ДВАДЕСЕТ И ПЕТА','ДВАДЕСЕТ И ШЕСТА','ДВАДЕСЕТ И СЕДМА','ДВАДЕСЕТ И ОСМА','ДВАДЕСЕТ И ДЕВЕТА','ТРИДЕСЕТА','ТРИДЕСЕТ И ПЪРВА','ТРИДЕСЕТ И ВТОРА','ТРИДЕСЕТ И ТРЕТА','ТРИДЕСЕТ И ЧЕТВЪРТА'];
-function otDay(d,R){if(R.season!=='ordinary'||!R.week)return -1;const [a,b]=part('ОБИКНОВЕНО ВРЕМЕ');if(a<0)return -1;const w=dow(d);
+function otDay(d,R){if(R.season==='ordinary'){const T={'Пресвета Троица':'ПРЕСВЕТА ТРОИЦА','Пресветото Тяло и Кръв Христови':'ПРЕСВЕТО ТЯЛО И КРЪВ ХРИСТОВИ','Най-светото Сърце Исусово':'ПРЕСВЕТО СЪРЦЕ ИСУСОВО'}[R.title||''];if(T){const [a,b]=part('ТЪРЖЕСТВА ГОСПОДНИ В ОБИКНОВЕНОТО ВРЕМЕ');return a<0?-1:find(a,b,2,t=>t===T)}}if(R.season!=='ordinary'||!R.week)return -1;const [a,b]=part('ОБИКНОВЕНО ВРЕМЕ');if(a<0)return -1;const w=dow(d);
   const wk=R.week===1?find(a,b,2,t=>t==='ПЪРВА СЕДМИЦА НА ОБИКНОВЕНОТО ВРЕМЕ'):find(a,b,2,t=>t===ORDN[R.week-1]+' НЕДЕЛЯ НА ОБИКНОВЕНОТО ВРЕМЕ');
   if(wk<0)return -1;if(w===0)return R.week===1?-1:wk;return find(a,b,2,t=>t===WD[w],wk)}
 const vol1=R=>R.season==='advent'||R.season==='christmas'||((R.season==='ordinary'||R.season==='lent'||R.season==='triduum'||R.season==='easter')&&properDay(D(R.y,R.m,R.dd),R)>=0);
 /* светия от том I за дадена дата */
-function saintIdx(d,name){const R0=LC.day(d,O());if(R0.sanct&&R0.sanct.from&&R0.sanct.name===name&&!LC.same(R0.sanct.from,d))d=R0.sanct.from;const dd=d.getUTCDate(),m=LC.MON[d.getUTCMonth()];const sz=LC.day(d,O()).season,v2=sz==='lent'||sz==='triduum'||sz==='easter';let all=SAINTS.filter(x=>x.d===dd&&x.m===m);all=[...all.filter(x=>(x.v===2)===v2),...all.filter(x=>(x.v===2)!==v2)];let s=all[0];
+function saintIdx(d,name){if(name&&name.includes('Майка на Църквата')){const [a,b]=part('ТЪРЖЕСТВА ГОСПОДНИ В ОБИКНОВЕНОТО ВРЕМЕ');if(a>=0){const k=find(a,b,2,t=>t.includes('МАЙКА НА ЦЪРКВАТА'));if(k>=0)return k}}const R0=LC.day(d,O());if(R0.sanct&&R0.sanct.from&&R0.sanct.name===name&&!LC.same(R0.sanct.from,d))d=R0.sanct.from;const dd=d.getUTCDate(),m=LC.MON[d.getUTCMonth()];const sz=LC.day(d,O()).season,v2=sz==='lent'||sz==='triduum'||sz==='easter';let all=SAINTS.filter(x=>x.d===dd&&x.m===m);all=[...all.filter(x=>(x.v===2)===v2),...all.filter(x=>(x.v===2)!==v2)];let s=all[0];
   if(name&&all.length>1){const key=name.replace(/^(Св\.|Свети|Света|Светите)\s+/,'').split(/[\s,(]/)[0].toUpperCase().slice(0,5);s=all.find(x=>x.t.includes(key))||s}if(!s)return -1;return H.findIndex(h=>h[0]===s.f&&h[1]===s.id)}
 /* общи текстове */
 const COMMON={ded:['ОБЩИ ТЕКСТОВЕ ЗА ОСВЕЩАВАНЕ НА ЦЪРКВА','за освещаване на църква'],bvm:['ОБЩИ ТЕКСТОВЕ ЗА БЛАЖЕНАТА ДЕВА МАРИЯ','за Пресвета Дева Мария'],ap:['ОБЩИ ТЕКСТОВЕ ЗА АПОСТОЛИТЕ','за апостолите'],mm:['ОБЩИ ТЕКСТОВЕ ЗА ПОВЕЧЕ МЪЧЕНИЦИ','за повече мъченици'],m1:['ОБЩИ ТЕКСТОВЕ ЗА ЕДИН МЪЧЕНИК','за един мъченик'],past:['ОБЩИ ТЕКСТОВЕ ЗА ПАСТИРИТЕ И УЧИТЕЛИТЕ НА ЦЪРКВАТА','за пастирите и учителите'],virg:['ОБЩИ ТЕКСТОВЕ ЗА ДЕВИЦИТЕ','за девиците'],sm:['ОБЩИ ТЕКСТОВЕ ЗА СВЕТИИТЕ','за светиите'],sw:['ОБЩИ ТЕКСТОВЕ ЗА СВЕТИТЕ ЖЕНИ','за светите жени'],rel:['СВЕТИ РЕЛИГИОЗНИ','за светите религиозни']};
@@ -389,7 +389,7 @@ function sources(d,R,h){
   /* Пасхална октава: „… – както на Великден“ */
   if(!big&&R.season==='easter'&&R.week<=2&&tIdx>=0&&!(R.title||'').startsWith('Великден')&&(R.week===1||dow(d)===0||h==='v1')){const E=LC.easter(d.getUTCFullYear());const t3=triduumDay(E,R);if(t3>=0)S.alt=keyOf(under(t3,h==='v1'?HN.v:names))}
   S.saint=keyOf(!big&&memo&&si>=0?under(si,names):-1);
-  S.common=keyOf((big||memo)&&cat&&commonIdx(cat)>=0?under(commonIdx(cat),names):-1);
+  S.common=keyOf((big||memo)&&cat&&commonIdx(cat)>=0?under(commonIdx(cat),names):-1);if(!S.common&&(big||memo)&&cat==='rel'&&commonIdx('sm')>=0)S.common=keyOf(under(commonIdx('sm'),names));
   S.season=null;if(vol1(R))for(const nm of (h==='v1'?[...names,'Вечерня']:names)){const g=genHour(d,R,nm);if(g>=0){S.season=keyOf(g);break}}
   /* неделите между 17 и 24 декември: стихът и четивата – от датата */
   S.dateDay=null;if(R.season==='advent'&&w===0&&d.getUTCMonth()===11&&d.getUTCDate()>=17){const [a2,b2]=part('ПРЕДКОЛЕДНО ВРЕМЕ II');const di=find(a2,b2,2,t=>t===d.getUTCDate()+' ДЕКЕМВРИ');S.dateDay=keyOf(di>=0?under(di,names):-1)}
@@ -398,7 +398,7 @@ function sources(d,R,h){
   S.psalter1=keyOf(under(psalterDay(1,0,ot),h==='v'?['Втора вечерня']:names));
   S.lauds=keyOf(big?(si>=0?under(si,['Утринна молитва']):-1):(tIdx>=0?under(tIdx,['Утринна молитва']):-1));
   S.saintLauds=keyOf(!big&&memo&&si>=0?under(si,['Утринна молитва']):-1);
-  S.saintAny=null;if(memo&&si>=0&&!big){for(const nm of [['Служба на четенията'],['Утринна молитва'],['Вечерня','Втора вечерня']]){const k=keyOf(under(si,nm));if(k&&partOf(k,'prayer')){S.saintAny=k;break}}}
+  S.saintAny=null;if(memo&&si>=0&&!big){for(const nm of [['Утринна молитва'],['Служба на четенията'],['Вечерня','Втора вечерня']]){const k=keyOf(under(si,nm));if(k&&partOf(k,'prayer')){S.saintAny=k;break}}}
   return S}
 function first(keys,type){for(const k of keys){const p=partOf(k,type);if(p)return p}return null}
 
@@ -437,6 +437,9 @@ async function buildHour(iso,h,sub){
   const hymnKeys=S.big?[S.proper,S.common,S.season]:S.memo?[S.saint,S.proper,S.season,S.common,S.psalter]:[S.proper,S.alt,S.season,S.psalter];
   const hr0=new Date().getHours();if(hh==='m')sub=sub||(hr0<11?'T':hr0<14?'S':'N');
   let hy=null;for(const k of hymnKeys){const p=partOf(k,'hymn');if(!p)continue;const ns=await slNodes(p.sl);if(ns.some(n=>!isRed(n)&&!/^Химн[\s(]/.test(txt(n))&&!antInfo(n)&&!/^В Трети/.test(txt(n))&&!/^Алилуя, алилуя/.test(txt(n)))){hy=p;break}}
+  if(!hy){const base=S.big?(S.si>=0?S.si:S.tIdx):S.memo?S.si:S.tIdx;const ownK=S.big?S.proper:S.memo?S.saint:S.proper;const op=partOf(ownK,'hymn');
+    if(op&&base>=0){const rt=(await slNodes(op.sl)).map(txt).join(' ');const m=rt.match(/както при (Първа вечерня|Втора вечерня|Вечерня|Утринната молитва|Службата на четенията)/);
+      if(m){const nm={'Първа вечерня':['Първа вечерня'],'Втора вечерня':['Втора вечерня'],'Вечерня':['Вечерня','Втора вечерня'],'Утринната молитва':['Утринна молитва'],'Службата на четенията':['Служба на четенията']}[m[1]];const p2=partOf(keyOf(under(base,nm)),'hymn');if(p2)hy=p2}}}
   if(hy)await used(hy,ns=>dropAlt(ns));
   else if(hh==='m'&&ASM.FIX.mid_hymn){add_(nodesHtml(await slNodes(ASM.FIX.mid_hymn[sub])))}
   else missing('Химн');
